@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HUSSEIN9 VPN</title>
+<style>
+*{box-sizing:border-box;font-family:Tahoma,Arial}
+body{background:#0a0a12;color:#fff;margin:0;padding:16px}
+.logo{font-size:22px;font-weight:900}.logo span{color:#a855f7}
+.card{background:#151522;border:1px solid #2a2a3a;border-radius:16px;padding:16px;margin-top:14px}
+.dot{width:14px;height:14px;border-radius:50%;background:#ef4444;display:inline-block}
+.dot.on{background:#22c55e}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:900;cursor:pointer;margin-top:10px}
+.btn-green{background:#22c55e;color:#000}.btn-red{background:#ef4444;color:#fff}.btn-purple{background:#a855f7;color:#fff}.btn-gray{background:#222233;color:#fff}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0a0a12;color:#fff;margin-top:8px}
+.user{background:#1d1d2e;border:1px solid #2a2a3a;border-radius:12px;padding:12px;margin-top:10px}
+.small{font-size:12px;color:#999;word-break:break-all;background:#0a0a12;padding:8px;border-radius:8px;margin-top:8px;direction:ltr;text-align:left}
+.flex{display:flex;gap:8px}.flex button{flex:1}
+</style>
+</head>
+<body>
+<div class="logo">HUSSEIN9 <span>VPN</span></div>
+<div class="card">
+<div style="font-weight:900;font-size:18px"><span class="dot" id="dot"></span> <span id="statusText">السيرفر طافي</span></div>
+<p style="font-size:12px;color:#aaa">السيرفر: orangechinchilla.onpella.app : 443<br>البروتوكول: VLESS + WS + TLS</p>
+<button class="btn btn-green" id="powerBtn" onclick="togglePower()">▶ تشغيل السيرفر</button>
+</div>
+<div class="card">
+<h3>➕ انشاء كونفك جديد</h3>
+<input id="userName" placeholder="اسم المستخدم - مثلا Hussein-New">
+<select id="serverSel"><option value="orangechinchilla.onpella.app">orangechinchilla.onpella.app</option><option value="kkvbot5-2.onrender.com">kkvbot5-2.onrender.com</option></select>
+<button class="btn btn-purple" onclick="createUser()">انشاء كونفك + توليد رابط</button>
+</div>
+<div class="card"><h3>👥 الكونفكات <span id="count">0</span></h3><div id="list"></div><button class="btn btn-gray" onclick="clearAll()">🗑️ حذف الكل</button></div>
+<div class="card"><p style="font-size:13px;line-height:1.8">طريقة التشغيل:<br>1. شغل السيرفر من فوك<br>2. انشئ كونفك جديد<br>3. دوس نسخ الرابط<br>4. افتح DarkTunnel ودوس + و Import from Clipboard<br>5. دوس Connect</p></div>
+<script>
+let power=false;
+let users=JSON.parse(localStorage.getItem('hussein_vpn_users')||'[]');
+function save(){localStorage.setItem('hussein_vpn_users',JSON.stringify(users));render();}
+function togglePower(){power=!power;document.getElementById('dot').className='dot'+(power?' on':'');document.getElementById('statusText').innerText=power?'السيرفر شغال - Up':'السيرفر طافي';document.getElementById('powerBtn').innerText=power?'⏹ اطفاء السيرفر':'▶ تشغيل السيرفر';document.getElementById('powerBtn').className='btn '+(power?'btn-red':'btn-green');}
+function makeUUID(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let r=Math.random()*16|0,v=c=='x'?r:(r&0x3|0x8);return v.toString(16)})}
+function createUser(){let name=document.getElementById('userName').value.trim()||'Hussein-'+Math.floor(Math.random()*999);let host=document.getElementById('serverSel').value;let uuid=makeUUID();let vless='vless://'+uuid+'@'+host+':443?encryption=none&security=tls&sni='+host+'&type=ws&host='+host+'&path=%2Fo_i1vA#'+encodeURIComponent(name);let dark='darktunnel://'+btoa(unescape(encodeURIComponent(JSON.stringify({type:'VLESS',name:name,vlessTunnelConfig:{v2rayConfig:{host:host,port:443,uuid:uuid,serverNameIndication:host,wsPath:'/o_i1vA',wsHeaderHost:host}}}))));users.unshift({name,host,uuid,vless,dark,date:new Date().toLocaleString('ar-IQ')});save();document.getElementById('userName').value='';alert('تم انشاء '+name);}
+function copyText(t){navigator.clipboard.writeText(t);alert('تم النسخ! الصقه بـ DarkTunnel');}
+function delUser(i){users.splice(i,1);save();}
+function clearAll(){if(confirm('متأكد تحذف الكل؟')){users=[];save();}}
+function render(){document.getElementById('count').innerText=users.length;document.getElementById('list').innerHTML=users.map((u,i)=>`<div class="user"><b>${u.name}</b><div style="font-size:12px;color:#999">${u.date} - ${u.host}</div><div class="small">${u.vless}</div><div class="flex" style="margin-top:8px"><button class="btn btn-purple" style="margin:0" onclick="copyText('${u.dark}')">📋 نسخ DarkTunnel</button><button class="btn btn-gray" style="margin:0" onclick="copyText('${u.vless}')">📋 نسخ VLESS</button><button class="btn btn-red" style="margin:0;flex:0.4" onclick="delUser(${i})">🗑️</button></div></div>`).join('')||'<p style="color:#888">ماكو كونفكات بعد، انشئ واحد فوك</p>';}
+render();
+</script>
+</body>
+</html>
